@@ -38,30 +38,31 @@ Project cards are edited in `src/data/projects.ts`. Contact links and page secti
 ## Required GitHub Secrets
 
 - `IONOS_HOST`
-- `IONOS_USER`
-- `IONOS_SSH_KEY`
+- `IONOS_USER` set to `prod`
+- `IONOS_SSH_KEY` for the website only
+- `IONOS_SSH_KNOWN_HOSTS` containing the verified VPS host key line
 - `IONOS_PORT`, optional, defaults to `22`
-- `IONOS_DEPLOY_PATH`, optional, defaults to `/var/www/personal-site`
+- `IONOS_DEPLOY_PATH`, set to `/home/prod/website` or left unset
 
 ## VPS Layout
 
-The deploy user needs write access to this path:
+The `prod` user owns the releases. Give the Nginx worker traversal access through `/home/prod` and `/home/prod/website` and read access to the public files. Deployment needs no sudo access.
 
 ```text
-/var/www/personal-site/
+/home/prod/website/
 ├── current -> releases/<active-release>
 ├── releases/
 └── shared/
 ```
 
-Nginx should serve `/var/www/personal-site/current` with SPA fallback:
+Nginx should serve `/home/prod/website/current` with SPA fallback:
 
 ```nginx
 server {
     listen 80;
     server_name example.com www.example.com;
 
-    root /var/www/personal-site/current;
+    root /home/prod/website/current;
     index index.html;
 
     access_log /var/log/nginx/personal-site.access.log;
@@ -90,13 +91,12 @@ sudo certbot --nginx -d example.com -d www.example.com
 
 ## Deployment
 
-Pushes to `main` run `.github/workflows/deploy.yml`. The workflow installs dependencies, lints, builds, uploads `dist/` to a timestamped release directory, switches `current` atomically, reloads Nginx, and keeps only the active release plus one previous release.
+Pushes to `main` run `.github/workflows/deploy.yml`. The workflow installs dependencies, lints, builds, uploads `dist/` to a timestamped release directory, switches `current` atomically, and keeps only the active release plus one previous release.
 
 Rollback on the VPS:
 
 ```bash
-cd /var/www/personal-site/releases
+cd /home/prod/website/releases
 PREVIOUS="$(ls -1dt */ | sed -n '2p')"
-ln -sfn "/var/www/personal-site/releases/${PREVIOUS%/}" /var/www/personal-site/current
-sudo systemctl reload nginx
+ln -sfn "/home/prod/website/releases/${PREVIOUS%/}" /home/prod/website/current
 ```

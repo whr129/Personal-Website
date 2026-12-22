@@ -13,7 +13,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      DEPLOY_PATH: ${{ secrets.IONOS_DEPLOY_PATH || '/var/www/personal-site' }}
+      DEPLOY_PATH: ${{ secrets.IONOS_DEPLOY_PATH || '/home/prod/website' }}
       SSH_PORT: ${{ secrets.IONOS_PORT || '22' }}
 
     steps:
@@ -37,10 +37,12 @@ jobs:
 
       - name: Configure SSH
         run: |
-          mkdir -p ~/.ssh
+          test "${{ secrets.IONOS_USER }}" = prod
+          test "$DEPLOY_PATH" = /home/prod/website
+          install -d -m 700 ~/.ssh
           printf '%s\n' "${{ secrets.IONOS_SSH_KEY }}" > ~/.ssh/ionos_deploy_key
           chmod 600 ~/.ssh/ionos_deploy_key
-          ssh-keyscan -p "$SSH_PORT" "${{ secrets.IONOS_HOST }}" >> ~/.ssh/known_hosts
+          printf '%s\n' "${{ secrets.IONOS_SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
 
       - name: Upload release
         run: |
@@ -60,7 +62,8 @@ jobs:
         run: |
           ssh -i ~/.ssh/ionos_deploy_key -p "$SSH_PORT" "${{ secrets.IONOS_USER }}@${{ secrets.IONOS_HOST }}" \
             "set -e
-             ln -sfn '$RELEASE_PATH' '$DEPLOY_PATH/current'
-             sudo systemctl reload nginx
+             test -s '$RELEASE_PATH/index.html'
+             ln -s '$RELEASE_PATH' '$DEPLOY_PATH/current-$RELEASE_ID'
+             mv -Tf '$DEPLOY_PATH/current-$RELEASE_ID' '$DEPLOY_PATH/current'
              cd '$DEPLOY_PATH/releases'
              ls -1dt */ | tail -n +3 | xargs -r rm -rf"
