@@ -28,12 +28,16 @@ npm run preview
 src/
 ├── App.tsx
 ├── data/
+│   ├── posts/          # One .tsx file per blog post
+│   ├── posts.ts
 │   └── projects.ts
 ├── main.tsx
 └── styles.css
 ```
 
 Project cards are edited in `src/data/projects.ts`. Contact links and page sections are edited in `src/App.tsx`.
+
+To publish a post, copy an existing file in `src/data/posts/` and update its unique `/blog/...` link, title, date (`YYYY-MM-DD`), byline, and body. The build picks up every post in that folder and lists them newest first.
 
 ## Required GitHub Secrets
 

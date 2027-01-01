@@ -1,4 +1,6 @@
+import { useLayoutEffect } from 'react';
 import {
+  ArrowLeft,
   ArrowUpRight,
   BriefcaseBusiness,
   Github,
@@ -8,6 +10,7 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react';
+import { posts, type Post } from './data/posts';
 import { projects } from './data/projects';
 
 const skills = [
@@ -62,22 +65,72 @@ const experience = [
   },
 ];
 
-function App() {
+function PostDate({ date }: { date: string }) {
   return (
-    <main>
+    <time dateTime={date}>
+      {new Date(date).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}
+    </time>
+  );
+}
+
+function BlogPost({ post }: { post: Post }) {
+  return (
+    <article className="section post">
+      <a className="text-link" href="/#blog">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to Blog
+      </a>
+      <header>
+        <PostDate date={post.date} />
+        <h1>{post.title}</h1>
+        <p>{post.byline}</p>
+      </header>
+      {post.body}
+    </article>
+  );
+}
+
+function App() {
+  const path = window.location.pathname.replace(/\/$/, '');
+  const currentPost = posts.find((post) => post.href === path);
+
+  useLayoutEffect(() => {
+    if (currentPost) document.title = `${currentPost.title} | Howard Wang`;
+
+    // Cross-page links can arrive before React has rendered the target section.
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+  }, [currentPost]);
+
+  return (
+    <main id="top">
       <nav className="site-nav" aria-label="Primary navigation">
-        <a className="brand" href="#top" aria-label="Howard Wang home">
+        <a className="brand" href="/#top" aria-label="Howard Wang home">
           HW
         </a>
         <div className="nav-links">
-          <a href="#projects">Projects</a>
-          <a href="#skills">Skills</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#skills">Skills</a>
+          <a href="/#experience">Experience</a>
+          <a href="/#blog">Blog</a>
+          <a href="/#contact">Contact</a>
         </div>
       </nav>
 
-      <section id="top" className="hero section">
+      {currentPost ? <BlogPost post={currentPost} /> : <Portfolio />}
+
+      <footer>
+        <p>© {new Date().getFullYear()} Howard Wang.</p>
+        <a href="#top">Back to top</a>
+      </footer>
+    </main>
+  );
+}
+
+function Portfolio() {
+  return (
+    <>
+      <section className="hero section">
         <div className="hero-copy">
           <p className="eyebrow">
             <Sparkles size={16} aria-hidden="true" />
@@ -202,6 +255,19 @@ function App() {
         </div>
       </section>
 
+      <section id="blog" className="section" aria-labelledby="blog-heading">
+        <h2 id="blog-heading">Blog</h2>
+        {posts.map((post) => (
+          <a className="post-link" href={post.href} key={post.href}>
+            <div>
+              <PostDate date={post.date} />
+              <h3>{post.title}</h3>
+            </div>
+            <ArrowUpRight size={20} aria-hidden="true" />
+          </a>
+        ))}
+      </section>
+
       <section id="contact" className="section contact" aria-labelledby="contact-heading">
         <div>
           <p className="section-kicker">Contact</p>
@@ -226,12 +292,7 @@ function App() {
           </a>
         </div>
       </section>
-
-      <footer>
-        <p>© {new Date().getFullYear()} Howard Wang.</p>
-        <a href="#top">Back to top</a>
-      </footer>
-    </main>
+    </>
   );
 }
 

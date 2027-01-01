@@ -59,6 +59,7 @@ main {
 
 .brand {
   display: grid;
+  flex: none;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
@@ -292,14 +293,18 @@ dd {
   gap: 1rem;
 }
 
-.project-card {
+.project-card,
+.post-link {
   display: flex;
-  min-height: 100%;
-  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.84);
   padding: 1.25rem;
+}
+
+.project-card {
+  min-height: 100%;
+  flex-direction: column;
 }
 
 .project-card .impact {
@@ -401,6 +406,74 @@ dd {
 
 .timeline li::marker {
   color: var(--accent-warm);
+}
+
+.post-link {
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: var(--accent-strong);
+}
+
+.post-link h3 {
+  margin: 0.4rem 0 0;
+  line-height: 1.4;
+}
+
+.post-link svg {
+  flex: none;
+}
+
+.post-link:hover,
+.post-link:focus-visible {
+  border-color: var(--accent);
+}
+
+.post {
+  max-width: 42rem;
+  font-size: 1.1rem;
+  line-height: 1.75;
+}
+
+.post header,
+.post-link time {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.post header {
+  margin: 2rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.post time {
+  font-style: italic;
+}
+
+.post h1 {
+  margin-top: 0.6rem;
+  color: var(--ink);
+  font-size: clamp(2rem, 5vw, 2.625rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.post h2 {
+  margin-top: 2.5rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.post li + li {
+  margin-top: 0.6rem;
+}
+
+.post a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .contact {
@@ -507,6 +580,13 @@ footer a {
 
   .button {
     width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-links a {
+    padding-inline: 0.4rem;
+    font-size: 0.875rem;
   }
 }
 
